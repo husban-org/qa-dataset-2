@@ -36,7 +36,7 @@ def main():
         alk.extend(json.loads(l) for l in open(p, encoding='utf-8'))
     print('regen records:', len(regen), '| alkawsar records:', len(alk))
 
-    all_recs = [dict(r, origin='regen') for r in regen] + [dict(r, origin='alkawsar') for r in alk]
+    all_recs = [dict(r, origin='qnadataset_v2') for r in regen] + [dict(r, origin='qnadataset_v1') for r in alk]
 
     # exact-normalized dedupe (keep the record with richer prose)
     def score(r):
@@ -86,7 +86,7 @@ def main():
     final = [max((merged[i] for i in g), key=score) for g in groups.values()]
 
     # stable order: by origin then id
-    final.sort(key=lambda r: (r.get('origin') != 'alkawsar', str(r.get('id'))))
+    final.sort(key=lambda r: (r.get('origin') != 'qnadataset_v1', str(r.get('id'))))
     with open(os.path.join(OUT, 'combined_dataset.jsonl'), 'w', encoding='utf-8') as f:
         for r in final:
             f.write(json.dumps(r, ensure_ascii=False) + '\n')
@@ -96,7 +96,7 @@ def main():
         'regen_records': len(regen),
         'alkawsar_records': len(alk),
         'combined_after_dedupe': len(final),
-        'sources': ['qa-dataset-2 regen (361 batches)', 'Al Kawsar Q&A 2007-2026, rewritten'],
+        'sources': ['qnadataset_v2: qa-dataset-2 regen (361 batches)', 'qnadataset_v1: Al Kawsar Q&A 2007-2026, rewritten'],
     }
     json.dump({'meta': meta, 'records': final}, open(os.path.join(OUT, 'combined_dataset.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, indent=1)
